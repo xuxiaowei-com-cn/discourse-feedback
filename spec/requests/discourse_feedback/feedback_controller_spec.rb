@@ -25,6 +25,7 @@ RSpec.describe DiscourseFeedback::FeedbackController do
     allow(DiscourseFeedback::CnbClient).to receive(:create_issue).and_return(
       { number: "3", url: issue_url },
     )
+    allow(DiscourseFeedback::CnbClient).to receive(:add_labels).and_return(true)
   end
 
   def submit(overrides = {})
@@ -36,6 +37,9 @@ RSpec.describe DiscourseFeedback::FeedbackController do
            app_version: "v0.0.15-2-gd4b7e71",
            app_platform: "Harmony",
            app_id: "io.xuxiaowei.www",
+           feedback_child_safety: "1",
+           feedback_sexual_content: "1",
+           feedback_political: "1",
          }.merge(overrides),
          headers: {
            "ACCEPT" => "application/json",
@@ -90,6 +94,10 @@ RSpec.describe DiscourseFeedback::FeedbackController do
           labels: ["Harmony"],
         ),
       )
+      expect(DiscourseFeedback::CnbClient).to have_received(:add_labels).with(
+        "3",
+        ["涉及儿童", "涉及色情", "涉及政治"],
+      )
     end
 
     it "includes the signed-in username but not for anonymous submissions" do
@@ -102,6 +110,9 @@ RSpec.describe DiscourseFeedback::FeedbackController do
         expect(args[:body]).to include("- 版本：v0.0.15-2-gd4b7e71")
         expect(args[:body]).to include("- 平台：Harmony")
         expect(args[:body]).to include("- 应用标识：io.xuxiaowei.www")
+        expect(args[:body]).to include("- 涉及儿童：是")
+        expect(args[:body]).to include("- 涉及色情：是")
+        expect(args[:body]).to include("- 涉及政治：是")
       end
     end
 

@@ -28,6 +28,9 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
           app_platform: "Harmony",
           app_id: "io.xuxiaowei.www",
           app_locale: "zh_CN",
+          involves_child: true,
+          involves_sexual_content: true,
+          involves_politics: true,
           host: "https://www.xuxiaowei.com.cn",
         )
 
@@ -36,6 +39,9 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
       expect(body).to include("- 版本：v0.0.15-2-gd4b7e71")
       expect(body).to include("- 平台：Harmony")
       expect(body).to include("- 应用标识：io.xuxiaowei.www")
+      expect(body).to include("- 涉及儿童：是")
+      expect(body).to include("- 涉及色情：是")
+      expect(body).to include("- 涉及政治：是")
       expect(body).to include("> 第一行")
       expect(body).to include("> 第二行")
     end
@@ -50,6 +56,9 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
           app_platform: "",
           app_id: "",
           app_locale: "",
+          involves_child: false,
+          involves_sexual_content: false,
+          involves_politics: false,
           host: "https://www.xuxiaowei.com.cn",
         )
 

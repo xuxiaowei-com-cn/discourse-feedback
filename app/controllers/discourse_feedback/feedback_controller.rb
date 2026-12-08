@@ -61,6 +61,9 @@ module ::DiscourseFeedback
       app_platform = sanitize_text(params[:app_platform]).truncate(APP_PLATFORM_MAX_LENGTH, omission: "")
       app_id = sanitize_text(params[:app_id]).truncate(APP_ID_MAX_LENGTH, omission: "")
       app_locale = sanitize_text(params[:app_locale]).truncate(APP_LOCALE_MAX_LENGTH, omission: "")
+      involves_child = truthy?(params[:feedback_child_safety])
+      involves_sexual_content = truthy?(params[:feedback_sexual_content])
+      involves_politics = truthy?(params[:feedback_political])
 
       return render_error(:content_blank, 422) if content.blank?
       return render_error(:content_too_short, 422) if content.length < SiteSetting.feedback_min_length
@@ -85,10 +88,24 @@ module ::DiscourseFeedback
               app_platform: app_platform,
               app_id: app_id,
               app_locale: app_locale,
+              involves_child: involves_child,
+              involves_sexual_content: involves_sexual_content,
+              involves_politics: involves_politics,
               host: Discourse.base_url,
             ),
           invisible: SiteSetting.feedback_cnb_issue_private,
         )
+
+      extra_labels = []
+      extra_labels << IssueBuilder::CHILD_SAFETY_LABEL if involves_child
+      extra_labels << IssueBuilder::SEXUAL_CONTENT_LABEL if involves_sexual_content
+      extra_labels << IssueBuilder::POLITICAL_LABEL if involves_politics
+      if extra_labels.any?
+        # Best effort: the issue body already says which flag is set; labels
+        # are added on a separate request so a missing label never loses the
+        # report. Create the labels in the repository once (see README).
+        CnbClient.add_labels(issue[:number], extra_labels)
+      end
 
       begin
         Notifier.notify(title: issue_title, url: issue[:url])
@@ -164,6 +181,10 @@ module ::DiscourseFeedback
       return false if !number.match?(/\A\d+\z/) || receipt.blank?
 
       ActiveSupport::SecurityUtils.secure_compare(receipt, receipt_for(number))
+    end
+
+    def truthy?(value)
+      %w[1 true yes on].include?(sanitize_text(value).downcase)
     end
 
     def verify_captcha_if_required!

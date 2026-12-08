@@ -90,6 +90,27 @@ RSpec.describe DiscourseFeedback::CnbClient do
     expect(result).not_to have_key(:body)
   end
 
+  it "adds labels to an existing issue" do
+    labels_url = api_url.sub(%r{/issues\z}, "/issues/3/labels")
+    stub_request(:post, labels_url).to_return(status: 201, body: "[]")
+
+    expect(described_class.add_labels("3", ["涉及儿童"])).to eq(true)
+    expect(
+      a_request(:post, labels_url).with(
+        body: { labels: ["涉及儿童"] }.to_json,
+      ),
+    ).to have_been_made.once
+  end
+
+  it "returns false when a label cannot be added" do
+    stub_request(:post, api_url.sub(%r{/issues\z}, "/issues/3/labels")).to_return(
+      status: 422,
+      body: "{}",
+    )
+
+    expect(described_class.add_labels("3", ["涉及儿童"])).to eq(false)
+  end
+
   it "raises NotFound for an unknown issue" do
     stub_request(:get, api_url.sub(%r{/issues\z}, "/issues/999")).to_return(status: 404)
 

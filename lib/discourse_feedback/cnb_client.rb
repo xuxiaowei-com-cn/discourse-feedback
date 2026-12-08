@@ -88,6 +88,47 @@ module ::DiscourseFeedback
         raise Unavailable
       end
 
+      # Adds labels to an existing issue. Best effort: returns false instead of
+      # raising so a missing label does not make the user re-submit a report
+      # that is already stored.
+      def add_labels(number, labels)
+        labels = Array(labels).map(&:to_s).reject(&:blank?)
+        return true if labels.empty?
+
+        repo = SiteSetting.feedback_cnb_repo.to_s.strip
+        token = SiteSetting.feedback_cnb_token.to_s.strip
+        return false if repo.blank? || token.blank? || !repo.match?(REPO_PATTERN)
+        return false if !number.to_s.match?(/\A\d+\z/)
+
+        base = SiteSetting.feedback_cnb_api_url.to_s.strip
+        base = "https://api.cnb.cool" if base.blank?
+        uri = URI.parse("#{base.sub(%r{/+\z}, "")}/#{repo}/-/issues/#{number}/labels")
+        request = Net::HTTP::Post.new(uri)
+        request["Authorization"] = token
+        request["Accept"] = "application/vnd.cnb.api+json"
+        request["Content-Type"] = "application/json"
+        request.body = { labels: labels }.to_json
+
+        response =
+          Net::HTTP.start(
+            uri.hostname,
+            uri.port,
+            use_ssl: uri.scheme == "https",
+            open_timeout: TIMEOUT_SECONDS,
+            read_timeout: TIMEOUT_SECONDS,
+            write_timeout: TIMEOUT_SECONDS,
+          ) { |http| http.request(request) }
+
+        code = response.code.to_i
+        return true if code == 200 || code == 201
+
+        Rails.logger.warn("[feedback] CNB rejected labels (HTTP #{code})")
+        false
+      rescue => e
+        Rails.logger.warn("[feedback] adding labels failed: #{e.class}")
+        false
+      end
+
       # Reads an issue and returns only the fields the feedback page needs.
       # The title, body, author and comments stay on CNB: the issue is private
       # and may contain personal data from the feedback.

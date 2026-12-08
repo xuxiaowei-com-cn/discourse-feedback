@@ -10,6 +10,11 @@ module ::DiscourseFeedback
     # CNB 仓库里预定义的平台标签；名称必须与标签本身完全一致。
     PLATFORM_LABELS = %w[iOS Android Harmony].freeze
 
+    # 儿童安全 / 色情内容标签；仓库里需要预先创建同名标签。
+    CHILD_SAFETY_LABEL = "涉及儿童"
+    SEXUAL_CONTENT_LABEL = "涉及色情"
+    POLITICAL_LABEL = "涉及政治"
+
     def platform_label(platform)
       value = platform.to_s.strip
       PLATFORM_LABELS.include?(value) ? value : nil
@@ -22,7 +27,8 @@ module ::DiscourseFeedback
       "【App 反馈】#{summary}".truncate(250, omission: "…")
     end
 
-    def body(content:, contact:, user:, app_version:, app_platform:, app_id:, app_locale:, host:)
+    def body(content:, contact:, user:, app_version:, app_platform:, app_id:, app_locale:,
+             involves_child:, involves_sexual_content:, involves_politics:, host:)
       quoted = content.to_s.lines.map { |line| "> #{line.chomp}" }.join("\n")
 
       <<~MARKDOWN
@@ -36,6 +42,9 @@ module ::DiscourseFeedback
         - 平台：#{app_platform.presence || "未知"}
         - 应用标识：#{app_id.presence || "未知"}
         - 语言：#{app_locale.presence || "未知"}
+        - 涉及儿童：#{involves_child ? "是" : "否"}
+        - 涉及色情：#{involves_sexual_content ? "是" : "否"}
+        - 涉及政治：#{involves_politics ? "是" : "否"}
 
         ### 反馈内容
 
