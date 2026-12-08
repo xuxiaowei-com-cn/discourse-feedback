@@ -81,7 +81,7 @@ RSpec.describe DiscourseFeedback::FeedbackController do
     end
 
     it "returns flags in the requested language" do
-      get "/feedback/config", params: { locale: "zh-CN" }
+      get "/feedback/config", params: { locale: "zh-Hans" }
 
       expect(response.status).to eq(200)
       expect(response.parsed_body["flags"].first).to eq(

@@ -59,8 +59,11 @@ module ::DiscourseFeedback
             end
           end
 
+          language = requested.split("_").first
+          language_match =
+            translations.find { |name, _| name.start_with?("#{language}_") }&.last
           label =
-            translations[requested] || translations[requested.split("_").first] ||
+            translations[requested] || translations[language] || language_match ||
               translations["en"] || translations["zh_cn"] || translations.values.first
           next if label.blank?
 

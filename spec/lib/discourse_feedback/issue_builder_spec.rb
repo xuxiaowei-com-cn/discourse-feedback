@@ -14,6 +14,9 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
       expect(described_class.flags(locale: "en-US")).to eq(
         [{ key: "bug", label: "Bug report", tag: "缺陷问题" }],
       )
+      expect(described_class.flags(locale: "zh-Hans")).to eq(
+        [{ key: "bug", label: "缺陷问题", tag: "缺陷问题" }],
+      )
     end
   end
 
