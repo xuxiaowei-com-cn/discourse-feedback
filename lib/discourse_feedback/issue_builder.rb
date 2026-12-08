@@ -30,9 +30,9 @@ module ::DiscourseFeedback
       "【App 反馈】#{summary}".truncate(250, omission: "…")
     end
 
-    def body(content:, contact:, user:, app_version:, app_platform:, app_id:, app_locale:,
-             involves_child:, involves_sexual_content:, involves_politics:, involves_other:,
-             is_bug:, is_feature:, host:)
+    def body(content:, contact:, user:, app_version:, app_platform:, app_id:, app_install_channel:,
+             app_locale:, involves_child:, involves_sexual_content:, involves_politics:,
+             involves_other:, is_bug:, is_feature:, host:)
       quoted = content.to_s.lines.map { |line| "> #{line.chomp}" }.join("\n")
 
       <<~MARKDOWN
@@ -45,6 +45,7 @@ module ::DiscourseFeedback
         - 版本：#{app_version.presence || "未知"}
         - 平台：#{app_platform.presence || "未知"}
         - 应用标识：#{app_id.presence || "未知"}
+        - 安装渠道：#{app_install_channel.presence || "未记录"}
         - 语言：#{app_locale.presence || "未知"}
         - 缺陷问题：#{is_bug ? "是" : "否"}
         - 功能建议：#{is_feature ? "是" : "否"}

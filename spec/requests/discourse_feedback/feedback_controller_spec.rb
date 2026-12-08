@@ -37,6 +37,7 @@ RSpec.describe DiscourseFeedback::FeedbackController do
            app_version: "v0.0.15-2-gd4b7e71",
            app_platform: "Harmony",
            app_id: "io.xuxiaowei.www",
+           app_install_channel: "com.android.vending（source=2）",
            feedback_child_safety: "1",
            feedback_sexual_content: "1",
            feedback_political: "1",
@@ -113,6 +114,7 @@ RSpec.describe DiscourseFeedback::FeedbackController do
         expect(args[:body]).to include("- 版本：v0.0.15-2-gd4b7e71")
         expect(args[:body]).to include("- 平台：Harmony")
         expect(args[:body]).to include("- 应用标识：io.xuxiaowei.www")
+        expect(args[:body]).to include("- 安装渠道：com.android.vending（source=2）")
         expect(args[:body]).to include("- 涉及儿童：是")
         expect(args[:body]).to include("- 涉及色情：是")
         expect(args[:body]).to include("- 涉及政治：是")

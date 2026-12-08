@@ -10,6 +10,7 @@ module ::DiscourseFeedback
     APP_VERSION_MAX_LENGTH = 80
     APP_PLATFORM_MAX_LENGTH = 20
     APP_ID_MAX_LENGTH = 120
+    APP_INSTALL_CHANNEL_MAX_LENGTH = 200
     APP_LOCALE_MAX_LENGTH = 20
 
     # App 内提交没有浏览器会话，也就不存在 CSRF；仍然要求验证码、限流与长度校验。
@@ -60,6 +61,8 @@ module ::DiscourseFeedback
       app_version = sanitize_text(params[:app_version]).truncate(APP_VERSION_MAX_LENGTH, omission: "")
       app_platform = sanitize_text(params[:app_platform]).truncate(APP_PLATFORM_MAX_LENGTH, omission: "")
       app_id = sanitize_text(params[:app_id]).truncate(APP_ID_MAX_LENGTH, omission: "")
+      app_install_channel =
+        sanitize_text(params[:app_install_channel]).truncate(APP_INSTALL_CHANNEL_MAX_LENGTH, omission: "")
       app_locale = sanitize_text(params[:app_locale]).truncate(APP_LOCALE_MAX_LENGTH, omission: "")
       involves_child = truthy?(params[:feedback_child_safety])
       involves_sexual_content = truthy?(params[:feedback_sexual_content])
@@ -90,6 +93,7 @@ module ::DiscourseFeedback
               app_version: app_version,
               app_platform: app_platform,
               app_id: app_id,
+              app_install_channel: app_install_channel,
               app_locale: app_locale,
               involves_child: involves_child,
               involves_sexual_content: involves_sexual_content,

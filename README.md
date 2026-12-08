@@ -76,7 +76,7 @@ cd /var/discourse
 表单编码：
 
 ```text
-feedback_content=...&feedback_contact=...&captcha_token=...&feedback_child_safety=1&feedback_sexual_content=1&feedback_political=1&feedback_other=1&feedback_bug=1&feedback_feature=1&app_version=...&app_platform=...&app_id=...&app_locale=...
+feedback_content=...&feedback_contact=...&captcha_token=...&feedback_child_safety=1&feedback_sexual_content=1&feedback_political=1&feedback_other=1&feedback_bug=1&feedback_feature=1&app_version=...&app_platform=...&app_id=...&app_install_channel=...&app_locale=...
 ```
 
 成功：
@@ -179,7 +179,7 @@ Content-Type: application/json
 https://cnb.cool/xuxiaowei.io/discourse-app-release/-/issues/3
 ```
 
-正文包含时间、论坛、用户（登录时）、联系方式（选填）、版本、平台、应用标识、语言与「缺陷问题：是/否」「功能建议：是/否」「涉及儿童：是/否」「涉及色情：是/否」「涉及政治：是/否」「其他：是/否」，以及用户原文。按 `app_platform` 自动附加同名平台标签 `iOS` / `Android` / `Harmony`（仓库需预先创建这三个标签）；勾选「缺陷问题」/「功能建议」/「涉及儿童」/「涉及色情」/「涉及政治」/「其他」时再分别附加同名标签（仓库需预先创建，建议颜色见上表）。CNB token 只在服务端读取，绝不返回给客户端。
+正文包含时间、论坛、用户（登录时）、联系方式（选填）、版本、平台、应用标识、安装渠道、语言与「缺陷问题：是/否」「功能建议：是/否」「涉及儿童：是/否」「涉及色情：是/否」「涉及政治：是/否」「其他：是/否」，以及用户原文。按 `app_platform` 自动附加同名平台标签 `iOS` / `Android` / `Harmony`（仓库需预先创建这三个标签）；勾选「缺陷问题」/「功能建议」/「涉及儿童」/「涉及色情」/「涉及政治」/「其他」时再分别附加同名标签（仓库需预先创建，建议颜色见上表）。CNB token 只在服务端读取，绝不返回给客户端。
 
 ## 私信通知
 
