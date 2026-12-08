@@ -64,6 +64,9 @@ module ::DiscourseFeedback
       involves_child = truthy?(params[:feedback_child_safety])
       involves_sexual_content = truthy?(params[:feedback_sexual_content])
       involves_politics = truthy?(params[:feedback_political])
+      involves_other = truthy?(params[:feedback_other])
+      is_bug = truthy?(params[:feedback_bug])
+      is_feature = truthy?(params[:feedback_feature])
 
       return render_error(:content_blank, 422) if content.blank?
       return render_error(:content_too_short, 422) if content.length < SiteSetting.feedback_min_length
@@ -91,15 +94,21 @@ module ::DiscourseFeedback
               involves_child: involves_child,
               involves_sexual_content: involves_sexual_content,
               involves_politics: involves_politics,
+              involves_other: involves_other,
+              is_bug: is_bug,
+              is_feature: is_feature,
               host: Discourse.base_url,
             ),
           invisible: SiteSetting.feedback_cnb_issue_private,
         )
 
       extra_labels = []
+      extra_labels << IssueBuilder::BUG_LABEL if is_bug
+      extra_labels << IssueBuilder::FEATURE_LABEL if is_feature
       extra_labels << IssueBuilder::CHILD_SAFETY_LABEL if involves_child
       extra_labels << IssueBuilder::SEXUAL_CONTENT_LABEL if involves_sexual_content
       extra_labels << IssueBuilder::POLITICAL_LABEL if involves_politics
+      extra_labels << IssueBuilder::OTHER_LABEL if involves_other
       if extra_labels.any?
         # Best effort: the issue body already says which flag is set; labels
         # are added on a separate request so a missing label never loses the

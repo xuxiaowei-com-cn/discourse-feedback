@@ -31,6 +31,9 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
           involves_child: true,
           involves_sexual_content: true,
           involves_politics: true,
+          involves_other: true,
+          is_bug: true,
+          is_feature: true,
           host: "https://www.xuxiaowei.com.cn",
         )
 
@@ -42,6 +45,9 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
       expect(body).to include("- 涉及儿童：是")
       expect(body).to include("- 涉及色情：是")
       expect(body).to include("- 涉及政治：是")
+      expect(body).to include("- 缺陷问题：是")
+      expect(body).to include("- 功能建议：是")
+      expect(body).to include("- 其他：是")
       expect(body).to include("> 第一行")
       expect(body).to include("> 第二行")
     end
@@ -59,6 +65,9 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
           involves_child: false,
           involves_sexual_content: false,
           involves_politics: false,
+          involves_other: false,
+          is_bug: false,
+          is_feature: false,
           host: "https://www.xuxiaowei.com.cn",
         )
 

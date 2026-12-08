@@ -76,7 +76,7 @@ cd /var/discourse
 表单编码：
 
 ```text
-feedback_content=...&feedback_contact=...&captcha_token=...&feedback_child_safety=1&feedback_sexual_content=1&feedback_political=1&app_version=...&app_platform=...&app_id=...&app_locale=...
+feedback_content=...&feedback_contact=...&captcha_token=...&feedback_child_safety=1&feedback_sexual_content=1&feedback_political=1&feedback_other=1&feedback_bug=1&feedback_feature=1&app_version=...&app_platform=...&app_id=...&app_locale=...
 ```
 
 成功：
@@ -109,12 +109,12 @@ App 保存它，之后查询状态时必须带上，避免按连续编号枚举�
 
 编号不存在或 receipt 无效统一返回 404 `feedback.status_not_found`；每 IP 每小时最多
 `feedback_status_rate_limit` 次（默认 60）。处理结果由 CNB 议题标签表达，App 按标签颜色显示。
-建议在仓库维护。`缺陷问题` / `功能建议` 由管理员按反馈内容贴标，不随表单字段自动附加；其余标签由插件或管理员使用：
+建议在仓库维护。`缺陷问题` / `功能建议` / `其他` 由表单勾选后自动附加；状态标签由管理员在 CNB 上贴 / 改：
 
 | 标签 | 建议颜色 | 含义 |
 |--|--|--|
-| `缺陷问题` | `#D32F2F` | 缺陷 / 功能异常（管理员按反馈内容贴标） |
-| `功能建议` | `#1976D2` | 新功能 / 改进建议（管理员按反馈内容贴标） |
+| `缺陷问题` | `#D32F2F` | 缺陷 / 功能异常（表单勾选后自动附加） |
+| `功能建议` | `#1976D2` | 新功能 / 改进建议（表单勾选后自动附加） |
 | `确认` | `#1E88E5` | 已确认问题 |
 | `修复中` | `#FB8C00` | 正在处理 |
 | `已修复` | `#2E7D32` | 已修复 / 已处理 |
@@ -123,6 +123,7 @@ App 保存它，之后查询状态时必须带上，避免按连续编号枚举�
 | `涉及儿童` | `#FF0000` | 儿童安全相关，优先处理（表单勾选后自动附加） |
 | `涉及色情` | `#FF0000` | 色情 / 低俗内容（表单勾选后自动附加） |
 | `涉及政治` | `#FF0000` | 政治相关内容（表单勾选后自动附加） |
+| `其他` | `#757575` | 其他类型反馈（表单勾选后自动附加） |
 
 用具备 `repo-notes:rw` 的 CNB token 一次性创建这些标签（已存在会报错，可忽略）：
 
@@ -137,6 +138,7 @@ cnb repo-labels post-label --repo xuxiaowei.io/discourse-app-release --name 需�
 cnb repo-labels post-label --repo xuxiaowei.io/discourse-app-release --name 涉及儿童 --color FF0000
 cnb repo-labels post-label --repo xuxiaowei.io/discourse-app-release --name 涉及色情 --color FF0000
 cnb repo-labels post-label --repo xuxiaowei.io/discourse-app-release --name 涉及政治 --color FF0000
+cnb repo-labels post-label --repo xuxiaowei.io/discourse-app-release --name 其他 --color 757575
 ```
 
 失败：
@@ -177,7 +179,7 @@ Content-Type: application/json
 https://cnb.cool/xuxiaowei.io/discourse-app-release/-/issues/3
 ```
 
-正文包含时间、论坛、用户（登录时）、联系方式（选填）、版本、平台、应用标识、语言与「涉及儿童：是/否」「涉及色情：是/否」「涉及政治：是/否」，以及用户原文。按 `app_platform` 自动附加同名平台标签 `iOS` / `Android` / `Harmony`（仓库需预先创建这三个标签）；勾选「涉及儿童」/「涉及色情」/「涉及政治」时再分别附加同名标签（仓库需预先创建，建议颜色 `#FF0000` / `#FF0000` / `#FF0000`）。CNB token 只在服务端读取，绝不返回给客户端。
+正文包含时间、论坛、用户（登录时）、联系方式（选填）、版本、平台、应用标识、语言与「缺陷问题：是/否」「功能建议：是/否」「涉及儿童：是/否」「涉及色情：是/否」「涉及政治：是/否」「其他：是/否」，以及用户原文。按 `app_platform` 自动附加同名平台标签 `iOS` / `Android` / `Harmony`（仓库需预先创建这三个标签）；勾选「缺陷问题」/「功能建议」/「涉及儿童」/「涉及色情」/「涉及政治」/「其他」时再分别附加同名标签（仓库需预先创建，建议颜色见上表）。CNB token 只在服务端读取，绝不返回给客户端。
 
 ## 私信通知
 

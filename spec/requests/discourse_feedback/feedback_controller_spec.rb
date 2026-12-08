@@ -40,6 +40,9 @@ RSpec.describe DiscourseFeedback::FeedbackController do
            feedback_child_safety: "1",
            feedback_sexual_content: "1",
            feedback_political: "1",
+           feedback_other: "1",
+           feedback_bug: "1",
+           feedback_feature: "1",
          }.merge(overrides),
          headers: {
            "ACCEPT" => "application/json",
@@ -96,7 +99,7 @@ RSpec.describe DiscourseFeedback::FeedbackController do
       )
       expect(DiscourseFeedback::CnbClient).to have_received(:add_labels).with(
         "3",
-        ["涉及儿童", "涉及色情", "涉及政治"],
+        ["缺陷问题", "功能建议", "涉及儿童", "涉及色情", "涉及政治", "其他"],
       )
     end
 
@@ -113,6 +116,9 @@ RSpec.describe DiscourseFeedback::FeedbackController do
         expect(args[:body]).to include("- 涉及儿童：是")
         expect(args[:body]).to include("- 涉及色情：是")
         expect(args[:body]).to include("- 涉及政治：是")
+        expect(args[:body]).to include("- 缺陷问题：是")
+        expect(args[:body]).to include("- 功能建议：是")
+        expect(args[:body]).to include("- 其他：是")
       end
     end
 
