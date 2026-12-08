@@ -7,6 +7,16 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
 
   before { SiteSetting.feedback_timezone = "Asia/Shanghai" }
 
+  describe ".flags" do
+    it "returns localized labels and a stable CNB tag" do
+      SiteSetting.feedback_flags = "bug:zh_CN=缺陷问题;en=Bug report;tag=缺陷问题"
+
+      expect(described_class.flags(locale: "en-US")).to eq(
+        [{ key: "bug", label: "Bug report", tag: "缺陷问题" }],
+      )
+    end
+  end
+
   describe ".title" do
     it "uses the first non-empty line as the summary" do
       expect(described_class.title("儿童安全：请检查论坛 A\n详情在第二行")).to eq(
@@ -32,12 +42,12 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
           app_install_channel: "com.android.vending（source=2）",
           app_locale: "zh_CN",
           flags: [
-            { key: "bug", label: "缺陷问题" },
-            { key: "feature", label: "功能建议" },
-            { key: "child", label: "涉及儿童" },
-            { key: "sexual", label: "涉及色情" },
-            { key: "political", label: "涉及政治" },
-            { key: "other", label: "其他" },
+            { key: "bug", label: "缺陷问题", tag: "缺陷问题" },
+            { key: "feature", label: "功能建议", tag: "功能建议" },
+            { key: "child", label: "涉及儿童", tag: "涉及儿童" },
+            { key: "sexual", label: "涉及色情", tag: "涉及色情" },
+            { key: "political", label: "涉及政治", tag: "涉及政治" },
+            { key: "other", label: "其他", tag: "其他" },
           ],
           selected_keys: %w[bug feature child sexual political other],
           host: "https://www.xuxiaowei.com.cn",
@@ -71,7 +81,7 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
           app_id: "",
           app_install_channel: "",
           app_locale: "",
-          flags: [{ key: "bug", label: "缺陷问题" }],
+          flags: [{ key: "bug", label: "缺陷问题", tag: "缺陷问题" }],
           selected_keys: [],
           host: "https://www.xuxiaowei.com.cn",
         )

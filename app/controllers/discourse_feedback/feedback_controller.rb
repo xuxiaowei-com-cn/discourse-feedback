@@ -31,7 +31,10 @@ module ::DiscourseFeedback
                min_length: SiteSetting.feedback_min_length,
                max_length: SiteSetting.feedback_max_length,
                contact_max_length: SiteSetting.feedback_contact_max_length,
-               flags: IssueBuilder.flags,
+               flags:
+                 IssueBuilder
+                   .flags(locale: params[:locale])
+                   .map { |flag| { key: flag[:key], label: flag[:label] } },
              }
     end
 
@@ -64,7 +67,7 @@ module ::DiscourseFeedback
       app_install_channel =
         sanitize_text(params[:app_install_channel]).truncate(APP_INSTALL_CHANNEL_MAX_LENGTH, omission: "")
       app_locale = sanitize_text(params[:app_locale]).truncate(APP_LOCALE_MAX_LENGTH, omission: "")
-      flags = IssueBuilder.flags
+      flags = IssueBuilder.flags(locale: app_locale)
       selected_keys = params[:feedback_flags].to_s.split(",").map(&:strip).reject(&:blank?)
       selected_keys &= flags.map { |flag| flag[:key] }
       contact_max_length = SiteSetting.feedback_contact_max_length
@@ -101,7 +104,7 @@ module ::DiscourseFeedback
         )
 
       extra_labels =
-        flags.select { |flag| selected_keys.include?(flag[:key]) }.map { |flag| flag[:label] }
+        flags.select { |flag| selected_keys.include?(flag[:key]) }.map { |flag| flag[:tag] }
       if extra_labels.any?
         # Best effort: the issue body already says which flag is set; labels
         # are added on a separate request so a missing label never loses the

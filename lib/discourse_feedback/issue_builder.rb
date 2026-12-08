@@ -29,19 +29,49 @@ module ::DiscourseFeedback
       Time.now.in_time_zone(time_zone)
     end
 
-    # 后台配置的勾选项：`key:标签`，默认值与 settings.yml 保持一致。
-    def flags
+    # 后台配置的勾选项：
+    #   key:en=English;zh_CN=中文;tag=CNB标签
+    # 多项用 | 分隔；tag 留空时用中文标签作为 CNB 标签名。
+    def flags(locale: nil)
+      requested = normalize_locale(locale).presence || "en"
       Array(SiteSetting.feedback_flags)
         .flat_map { |item| item.to_s.split(/[\n|]/) }
         .filter_map do |raw|
-          key, label = raw.to_s.split(":", 2)
+          key, rest = raw.to_s.split(":", 2)
           key = key.to_s.strip
-          label = label.to_s.strip
-          next if key.blank? || label.blank?
+          rest = rest.to_s.strip
+          next if key.blank? || rest.blank?
 
-          { key: key, label: label }
+          translations = {}
+          tag = ""
+          next if !rest.include?("=")
+
+          rest.split(";").each do |pair|
+            name, value = pair.split("=", 2)
+            name = name.to_s.strip.downcase
+            value = value.to_s.strip
+            next if name.blank? || value.blank?
+
+            if name == "tag"
+              tag = value
+            else
+              translations[name] = value
+            end
+          end
+
+          label =
+            translations[requested] || translations[requested.split("_").first] ||
+              translations["en"] || translations["zh_cn"] || translations.values.first
+          next if label.blank?
+
+          tag = translations["zh_cn"] if tag.blank?
+          { key: key, label: label, tag: tag.presence || label }
         end
         .uniq { |flag| flag[:key] }
+    end
+
+    def normalize_locale(value)
+      value.to_s.tr("-", "_").downcase
     end
 
     def platform_label(platform)
@@ -62,7 +92,7 @@ module ::DiscourseFeedback
       flag_lines =
         flags
           .map do |flag|
-            "- #{flag[:label]}：#{selected_keys.include?(flag[:key]) ? "是" : "否"}"
+            "- #{flag[:tag]}：#{selected_keys.include?(flag[:key]) ? "是" : "否"}"
           end
           .join("\n")
 

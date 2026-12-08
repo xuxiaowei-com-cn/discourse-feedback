@@ -41,7 +41,7 @@ cd /var/discourse
 | `feedback_notify_groups` | 空 | 直接选择 Discourse 用户组（group_list，存组 ID） |
 | `feedback_notify_admins` | 开 | 同时通知全部管理员 |
 | `feedback_timezone` | `Asia/Shanghai` | 反馈时间使用的 IANA 时区（默认中国时区） |
-| `feedback_flags` | `bug:缺陷问题\|feature:功能建议\|child:涉及儿童\|sexual:涉及色情\|political:涉及政治\|other:其他` | App 勾选项，`key:标签`，多项用 `\|` 分隔 |
+| `feedback_flags` | 默认六项 | 格式 `key:en=English;zh_CN=中文;tag=CNB标签`，多项用 `\|` 分隔；找不到语言时回退英文 |
 | `feedback_contact_max_length` | 120 | 联系方式最大字符数 |
 | `feedback_min_length` | 5 | 正文最少字符数 |
 | `feedback_max_length` | 2000 | 正文最多字符数 |
@@ -184,7 +184,7 @@ Content-Type: application/json
 https://cnb.cool/xuxiaowei.io/discourse-app-release/-/issues/3
 ```
 
-正文的「时间」按 `feedback_timezone` 格式化（默认 `Asia/Shanghai`，带 `+0800` 偏移）；正文还包含论坛、用户（登录时）、联系方式（选填）、版本、平台、应用标识、安装渠道、语言与 `feedback_flags` 配置的每个勾选项「是/否」，以及用户原文。按 `app_platform` 自动附加同名平台标签 `iOS` / `Android` / `Harmony`（仓库需预先创建这三个标签）；勾选任一项时按配置的标签名附加同名标签（仓库需预先创建，建议颜色见上表）。CNB token 只在服务端读取，绝不返回给客户端。
+正文的「时间」按 `feedback_timezone` 格式化（默认 `Asia/Shanghai`，带 `+0800` 偏移）；正文还包含论坛、用户（登录时）、联系方式（选填）、版本、平台、应用标识、安装渠道、语言与 `feedback_flags` 配置的每个勾选项「是/否」（正文使用固定的 `tag`），以及用户原文。App 按 `locale` 取本地化 `label` 显示；CNB 标签也使用固定的 `tag`，不随语言变化。按 `app_platform` 自动附加同名平台标签 `iOS` / `Android` / `Harmony`（仓库需预先创建这三个标签）。CNB token 只在服务端读取，绝不返回给客户端。
 
 ## 私信通知
 

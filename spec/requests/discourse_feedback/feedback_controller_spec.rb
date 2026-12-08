@@ -17,7 +17,12 @@ RSpec.describe DiscourseFeedback::FeedbackController do
     SiteSetting.feedback_receipt_secret = "receipt-secret"
     SiteSetting.feedback_notify_enabled = false
     SiteSetting.feedback_flags =
-      "bug:缺陷问题|feature:功能建议|child:涉及儿童|sexual:涉及色情|political:涉及政治|other:其他"
+      "bug:zh_CN=缺陷问题;en=Bug report;tag=缺陷问题|" \
+        "feature:zh_CN=功能建议;en=Feature suggestion;tag=功能建议|" \
+        "child:zh_CN=涉及儿童;en=Involves children;tag=涉及儿童|" \
+        "sexual:zh_CN=涉及色情;en=Involves sexual content;tag=涉及色情|" \
+        "political:zh_CN=涉及政治;en=Involves political content;tag=涉及政治|" \
+        "other:zh_CN=其他;en=Other;tag=其他"
     SiteSetting.feedback_ip_rate_limit = 100
     SiteSetting.feedback_user_rate_limit = 100
 
@@ -41,6 +46,7 @@ RSpec.describe DiscourseFeedback::FeedbackController do
            app_platform: "Harmony",
            app_id: "io.xuxiaowei.www",
            app_install_channel: "com.android.vending（source=2）",
+           app_locale: "zh_CN",
            feedback_flags: "bug,feature,child,sexual,political,other",
          }.merge(overrides),
          headers: {
@@ -63,6 +69,23 @@ RSpec.describe DiscourseFeedback::FeedbackController do
         "min_length" => 5,
         "max_length" => 2000,
         "contact_max_length" => 120,
+        "flags" => [
+          { "key" => "bug", "label" => "Bug report" },
+          { "key" => "feature", "label" => "Feature suggestion" },
+          { "key" => "child", "label" => "Involves children" },
+          { "key" => "sexual", "label" => "Involves sexual content" },
+          { "key" => "political", "label" => "Involves political content" },
+          { "key" => "other", "label" => "Other" },
+        ],
+      )
+    end
+
+    it "returns flags in the requested language" do
+      get "/feedback/config", params: { locale: "zh-CN" }
+
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["flags"].first).to eq(
+        { "key" => "bug", "label" => "缺陷问题" },
       )
     end
 

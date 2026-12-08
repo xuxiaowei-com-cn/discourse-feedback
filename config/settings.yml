@@ -54,7 +54,7 @@ plugins:
   feedback_flags:
     type: list
     list_type: simple
-    default: "bug:缺陷问题|feature:功能建议|child:涉及儿童|sexual:涉及色情|political:涉及政治|other:其他"
+    default: "bug:en=Bug report;zh_CN=缺陷问题;tag=缺陷问题|feature:en=Feature suggestion;zh_CN=功能建议;tag=功能建议|child:en=Involves children;zh_CN=涉及儿童;tag=涉及儿童|sexual:en=Involves sexual content;zh_CN=涉及色情;tag=涉及色情|political:en=Involves political content;zh_CN=涉及政治;tag=涉及政治|other:en=Other;zh_CN=其他;tag=其他"
     allow_any: true
 
   feedback_contact_max_length:
