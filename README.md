@@ -41,6 +41,8 @@ cd /var/discourse
 | `feedback_notify_groups` | 空 | 直接选择 Discourse 用户组（group_list，存组 ID） |
 | `feedback_notify_admins` | 开 | 同时通知全部管理员 |
 | `feedback_timezone` | `Asia/Shanghai` | 反馈时间使用的 IANA 时区（默认中国时区） |
+| `feedback_flags` | `bug:缺陷问题\|feature:功能建议\|child:涉及儿童\|sexual:涉及色情\|political:涉及政治\|other:其他` | App 勾选项，`key:标签`，多项用 `\|` 分隔 |
+| `feedback_contact_max_length` | 120 | 联系方式最大字符数 |
 | `feedback_min_length` | 5 | 正文最少字符数 |
 | `feedback_max_length` | 2000 | 正文最多字符数 |
 | `feedback_ip_rate_limit` | 10 | 每 IP 每小时 |
@@ -78,7 +80,7 @@ cd /var/discourse
 表单编码：
 
 ```text
-feedback_content=...&feedback_contact=...&captcha_token=...&feedback_child_safety=1&feedback_sexual_content=1&feedback_political=1&feedback_other=1&feedback_bug=1&feedback_feature=1&app_version=...&app_platform=...&app_id=...&app_install_channel=...&app_locale=...
+feedback_content=...&feedback_contact=...&captcha_token=...&feedback_flags=bug,feature&app_version=...&app_platform=...&app_id=...&app_install_channel=...&app_locale=...
 ```
 
 成功：
@@ -182,7 +184,7 @@ Content-Type: application/json
 https://cnb.cool/xuxiaowei.io/discourse-app-release/-/issues/3
 ```
 
-正文的「时间」按 `feedback_timezone` 格式化（默认 `Asia/Shanghai`，带 `+0800` 偏移）；正文还包含论坛、用户（登录时）、联系方式（选填）、版本、平台、应用标识、安装渠道、语言与「缺陷问题：是/否」「功能建议：是/否」「涉及儿童：是/否」「涉及色情：是/否」「涉及政治：是/否」「其他：是/否」，以及用户原文。按 `app_platform` 自动附加同名平台标签 `iOS` / `Android` / `Harmony`（仓库需预先创建这三个标签）；勾选「缺陷问题」/「功能建议」/「涉及儿童」/「涉及色情」/「涉及政治」/「其他」时再分别附加同名标签（仓库需预先创建，建议颜色见上表）。CNB token 只在服务端读取，绝不返回给客户端。
+正文的「时间」按 `feedback_timezone` 格式化（默认 `Asia/Shanghai`，带 `+0800` 偏移）；正文还包含论坛、用户（登录时）、联系方式（选填）、版本、平台、应用标识、安装渠道、语言与 `feedback_flags` 配置的每个勾选项「是/否」，以及用户原文。按 `app_platform` 自动附加同名平台标签 `iOS` / `Android` / `Harmony`（仓库需预先创建这三个标签）；勾选任一项时按配置的标签名附加同名标签（仓库需预先创建，建议颜色见上表）。CNB token 只在服务端读取，绝不返回给客户端。
 
 ## 私信通知
 

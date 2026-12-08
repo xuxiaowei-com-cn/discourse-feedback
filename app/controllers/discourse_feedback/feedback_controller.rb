@@ -6,7 +6,6 @@ module ::DiscourseFeedback
   class FeedbackController < ::ApplicationController
     requires_plugin PLUGIN_NAME
 
-    CONTACT_MAX_LENGTH = 120
     APP_VERSION_MAX_LENGTH = 80
     APP_PLATFORM_MAX_LENGTH = 20
     APP_ID_MAX_LENGTH = 120
@@ -31,7 +30,8 @@ module ::DiscourseFeedback
                captcha_path: "/feedback/captcha",
                min_length: SiteSetting.feedback_min_length,
                max_length: SiteSetting.feedback_max_length,
-               contact_max_length: CONTACT_MAX_LENGTH,
+               contact_max_length: SiteSetting.feedback_contact_max_length,
+               flags: IssueBuilder.flags,
              }
     end
 
@@ -64,17 +64,15 @@ module ::DiscourseFeedback
       app_install_channel =
         sanitize_text(params[:app_install_channel]).truncate(APP_INSTALL_CHANNEL_MAX_LENGTH, omission: "")
       app_locale = sanitize_text(params[:app_locale]).truncate(APP_LOCALE_MAX_LENGTH, omission: "")
-      involves_child = truthy?(params[:feedback_child_safety])
-      involves_sexual_content = truthy?(params[:feedback_sexual_content])
-      involves_politics = truthy?(params[:feedback_political])
-      involves_other = truthy?(params[:feedback_other])
-      is_bug = truthy?(params[:feedback_bug])
-      is_feature = truthy?(params[:feedback_feature])
+      flags = IssueBuilder.flags
+      selected_keys = params[:feedback_flags].to_s.split(",").map(&:strip).reject(&:blank?)
+      selected_keys &= flags.map { |flag| flag[:key] }
+      contact_max_length = SiteSetting.feedback_contact_max_length
 
       return render_error(:content_blank, 422) if content.blank?
       return render_error(:content_too_short, 422) if content.length < SiteSetting.feedback_min_length
       return render_error(:content_too_long, 422) if content.length > SiteSetting.feedback_max_length
-      return render_error(:contact_too_long, 422) if contact.length > CONTACT_MAX_LENGTH
+      return render_error(:contact_too_long, 422) if contact.length > contact_max_length
 
       verify_captcha_if_required!
       enforce_rate_limits!
@@ -95,24 +93,15 @@ module ::DiscourseFeedback
               app_id: app_id,
               app_install_channel: app_install_channel,
               app_locale: app_locale,
-              involves_child: involves_child,
-              involves_sexual_content: involves_sexual_content,
-              involves_politics: involves_politics,
-              involves_other: involves_other,
-              is_bug: is_bug,
-              is_feature: is_feature,
+              flags: flags,
+              selected_keys: selected_keys,
               host: Discourse.base_url,
             ),
           invisible: SiteSetting.feedback_cnb_issue_private,
         )
 
-      extra_labels = []
-      extra_labels << IssueBuilder::BUG_LABEL if is_bug
-      extra_labels << IssueBuilder::FEATURE_LABEL if is_feature
-      extra_labels << IssueBuilder::CHILD_SAFETY_LABEL if involves_child
-      extra_labels << IssueBuilder::SEXUAL_CONTENT_LABEL if involves_sexual_content
-      extra_labels << IssueBuilder::POLITICAL_LABEL if involves_politics
-      extra_labels << IssueBuilder::OTHER_LABEL if involves_other
+      extra_labels =
+        flags.select { |flag| selected_keys.include?(flag[:key]) }.map { |flag| flag[:label] }
       if extra_labels.any?
         # Best effort: the issue body already says which flag is set; labels
         # are added on a separate request so a missing label never loses the
@@ -202,10 +191,6 @@ module ::DiscourseFeedback
       return false if !number.match?(/\A\d+\z/) || receipt.blank?
 
       ActiveSupport::SecurityUtils.secure_compare(receipt, receipt_for(number))
-    end
-
-    def truthy?(value)
-      %w[1 true yes on].include?(sanitize_text(value).downcase)
     end
 
     def verify_captcha_if_required!

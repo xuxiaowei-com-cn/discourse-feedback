@@ -19,6 +19,8 @@ zh_CN:
     feedback_notify_groups: "每个反馈都私信这些用户组的全部成员（直接从列表选择群组）。"
     feedback_notify_admins: "同时私信全部管理员。同一个人出现在多个来源时只收到一条。"
     feedback_timezone: "反馈时间使用的时区，填 IANA 名称（例如 Asia/Shanghai），默认中国时区。"
+    feedback_flags: "App 问题反馈页显示的勾选项，每行一项，格式 key:标签（例如 bug:缺陷问题）。key 用于提交，标签用于议题正文和 CNB 标签。"
+    feedback_contact_max_length: "联系方式（选填）允许的最大字符数。"
     feedback_min_length: "反馈正文的最小字符数。"
     feedback_max_length: "反馈正文的最大字符数。"
     feedback_ip_rate_limit: "每个 IP 每小时最多提交的反馈数。"

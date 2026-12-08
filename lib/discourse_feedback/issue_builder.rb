@@ -12,14 +12,6 @@ module ::DiscourseFeedback
     # CNB 仓库里预定义的平台标签；名称必须与标签本身完全一致。
     PLATFORM_LABELS = %w[iOS Android Harmony].freeze
 
-    # 反馈类型与内容标签；仓库里需要预先创建同名标签。
-    BUG_LABEL = "缺陷问题"
-    FEATURE_LABEL = "功能建议"
-    CHILD_SAFETY_LABEL = "涉及儿童"
-    SEXUAL_CONTENT_LABEL = "涉及色情"
-    POLITICAL_LABEL = "涉及政治"
-    OTHER_LABEL = "其他"
-
     # 反馈时间使用的时区：插件设置里的 IANA 名称，默认中国时区。
     def time_zone
       name = SiteSetting.feedback_timezone.to_s.strip
@@ -37,6 +29,21 @@ module ::DiscourseFeedback
       Time.now.in_time_zone(time_zone)
     end
 
+    # 后台配置的勾选项：`key:标签`，默认值与 settings.yml 保持一致。
+    def flags
+      Array(SiteSetting.feedback_flags)
+        .flat_map { |item| item.to_s.split(/[\n|]/) }
+        .filter_map do |raw|
+          key, label = raw.to_s.split(":", 2)
+          key = key.to_s.strip
+          label = label.to_s.strip
+          next if key.blank? || label.blank?
+
+          { key: key, label: label }
+        end
+        .uniq { |flag| flag[:key] }
+    end
+
     def platform_label(platform)
       value = platform.to_s.strip
       PLATFORM_LABELS.include?(value) ? value : nil
@@ -50,9 +57,14 @@ module ::DiscourseFeedback
     end
 
     def body(content:, contact:, user:, app_version:, app_platform:, app_id:, app_install_channel:,
-             app_locale:, involves_child:, involves_sexual_content:, involves_politics:,
-             involves_other:, is_bug:, is_feature:, host:)
+             app_locale:, flags:, selected_keys:, host:)
       quoted = content.to_s.lines.map { |line| "> #{line.chomp}" }.join("\n")
+      flag_lines =
+        flags
+          .map do |flag|
+            "- #{flag[:label]}：#{selected_keys.include?(flag[:key]) ? "是" : "否"}"
+          end
+          .join("\n")
 
       <<~MARKDOWN
         ### 应用内反馈
@@ -66,12 +78,7 @@ module ::DiscourseFeedback
         - 应用标识：#{app_id.presence || "未知"}
         - 安装渠道：#{app_install_channel.presence || "未记录"}
         - 语言：#{app_locale.presence || "未知"}
-        - 缺陷问题：#{is_bug ? "是" : "否"}
-        - 功能建议：#{is_feature ? "是" : "否"}
-        - 涉及儿童：#{involves_child ? "是" : "否"}
-        - 涉及色情：#{involves_sexual_content ? "是" : "否"}
-        - 涉及政治：#{involves_politics ? "是" : "否"}
-        - 其他：#{involves_other ? "是" : "否"}
+        #{flag_lines}
 
         ### 反馈内容
 

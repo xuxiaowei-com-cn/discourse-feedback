@@ -51,6 +51,17 @@ plugins:
   feedback_timezone:
     default: "Asia/Shanghai"
 
+  feedback_flags:
+    type: list
+    list_type: simple
+    default: "bug:缺陷问题|feature:功能建议|child:涉及儿童|sexual:涉及色情|political:涉及政治|other:其他"
+    allow_any: true
+
+  feedback_contact_max_length:
+    default: 120
+    min: 1
+    max: 500
+
   feedback_min_length:
     default: 5
     min: 1

@@ -31,12 +31,15 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
           app_id: "io.xuxiaowei.www",
           app_install_channel: "com.android.vending（source=2）",
           app_locale: "zh_CN",
-          involves_child: true,
-          involves_sexual_content: true,
-          involves_politics: true,
-          involves_other: true,
-          is_bug: true,
-          is_feature: true,
+          flags: [
+            { key: "bug", label: "缺陷问题" },
+            { key: "feature", label: "功能建议" },
+            { key: "child", label: "涉及儿童" },
+            { key: "sexual", label: "涉及色情" },
+            { key: "political", label: "涉及政治" },
+            { key: "other", label: "其他" },
+          ],
+          selected_keys: %w[bug feature child sexual political other],
           host: "https://www.xuxiaowei.com.cn",
         )
 
@@ -68,12 +71,8 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
           app_id: "",
           app_install_channel: "",
           app_locale: "",
-          involves_child: false,
-          involves_sexual_content: false,
-          involves_politics: false,
-          involves_other: false,
-          is_bug: false,
-          is_feature: false,
+          flags: [{ key: "bug", label: "缺陷问题" }],
+          selected_keys: [],
           host: "https://www.xuxiaowei.com.cn",
         )
 

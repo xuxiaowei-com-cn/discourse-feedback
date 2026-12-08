@@ -16,6 +16,8 @@ RSpec.describe DiscourseFeedback::FeedbackController do
     SiteSetting.feedback_cnb_token = "token"
     SiteSetting.feedback_receipt_secret = "receipt-secret"
     SiteSetting.feedback_notify_enabled = false
+    SiteSetting.feedback_flags =
+      "bug:缺陷问题|feature:功能建议|child:涉及儿童|sexual:涉及色情|political:涉及政治|other:其他"
     SiteSetting.feedback_ip_rate_limit = 100
     SiteSetting.feedback_user_rate_limit = 100
 
@@ -39,12 +41,7 @@ RSpec.describe DiscourseFeedback::FeedbackController do
            app_platform: "Harmony",
            app_id: "io.xuxiaowei.www",
            app_install_channel: "com.android.vending（source=2）",
-           feedback_child_safety: "1",
-           feedback_sexual_content: "1",
-           feedback_political: "1",
-           feedback_other: "1",
-           feedback_bug: "1",
-           feedback_feature: "1",
+           feedback_flags: "bug,feature,child,sexual,political,other",
          }.merge(overrides),
          headers: {
            "ACCEPT" => "application/json",

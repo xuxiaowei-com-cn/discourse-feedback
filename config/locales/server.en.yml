@@ -19,6 +19,8 @@ en:
     feedback_notify_groups: "Discourse groups whose members receive a private message for every feedback."
     feedback_notify_admins: "Also notify every admin. A user found in several sources receives one message only."
     feedback_timezone: "Timezone used for the feedback timestamp, as an IANA name (for example Asia/Shanghai). Defaults to China time."
+    feedback_flags: "Checkbox items shown in the app, one per line, in key:label form (for example bug:缺陷问题). The key is sent back and the label is used in the issue body and as the CNB label."
+    feedback_contact_max_length: "Maximum number of characters in the optional contact field."
     feedback_min_length: "Minimum number of characters in a feedback body."
     feedback_max_length: "Maximum number of characters in a feedback body."
     feedback_ip_rate_limit: "Maximum feedback submissions per IP address per hour."
