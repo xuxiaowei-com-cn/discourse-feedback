@@ -1,0 +1,24 @@
+en:
+  feedback:
+    notifications:
+      title: "New in-app feedback"
+      body: "Issue title: %{title}\nIssue URL: %{url}"
+
+  site_settings:
+    feedback_enabled: "Enable in-app feedback. The app calls this plugin to submit text feedback."
+    feedback_require_captcha: "Require the captcha configured by the discourse-captcha plugin before accepting feedback. Turn this off only when the site cannot provide a captcha."
+    feedback_platform: "Where feedback is stored. Currently only cnb.cool is supported."
+    feedback_cnb_repo: "CNB repository that receives private feedback issues, for example xuxiaowei.io/discourse-app-release."
+    feedback_cnb_token: "CNB access token with the repo-issue:rw scope. Keep this secret; it never leaves the server."
+    feedback_cnb_api_url: "CNB OpenAPI base URL. Defaults to https://api.cnb.cool."
+    feedback_cnb_web_url: "CNB web base URL used to build issue links. Defaults to https://cnb.cool."
+    feedback_cnb_issue_private: "Create feedback issues as private (invisible) issues. Recommended."
+    feedback_notify_enabled: "Send private messages to the configured recipients after a feedback issue is created."
+    feedback_notify_users: "Usernames that receive a private message for every feedback. Separate names with commas or new lines."
+    feedback_notify_groups: "Discourse groups whose members receive a private message for every feedback."
+    feedback_notify_admins: "Also notify every admin. A user found in several sources receives one message only."
+    feedback_min_length: "Minimum number of characters in a feedback body."
+    feedback_max_length: "Maximum number of characters in a feedback body."
+    feedback_ip_rate_limit: "Maximum feedback submissions per IP address per hour."
+    feedback_user_rate_limit: "Maximum feedback submissions per signed-in user per hour."
+    feedback_status_rate_limit: "Maximum feedback status lookups per IP address per hour."

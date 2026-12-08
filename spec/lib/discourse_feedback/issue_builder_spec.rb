@@ -1,0 +1,60 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe DiscourseFeedback::IssueBuilder do
+  fab!(:user)
+
+  describe ".title" do
+    it "uses the first non-empty line as the summary" do
+      expect(described_class.title("儿童安全：请检查论坛 A\n详情在第二行")).to eq(
+        "【App 反馈】儿童安全：请检查论坛 A",
+      )
+    end
+
+    it "falls back to the time when the content is empty" do
+      expect(described_class.title("\n  \n")).to start_with("【App 反馈】")
+    end
+  end
+
+  describe ".body" do
+    it "includes the contact, user and a quoted body" do
+      body =
+        described_class.body(
+          content: "第一行\n第二行",
+          contact: "a@example.com",
+          user: user,
+          app_version: "v0.0.15-2-gd4b7e71",
+          app_platform: "Harmony",
+          app_id: "io.xuxiaowei.www",
+          app_locale: "zh_CN",
+          host: "https://www.xuxiaowei.com.cn",
+        )
+
+      expect(body).to include("- 用户：@#{user.username}")
+      expect(body).to include("- 联系方式：a@example.com")
+      expect(body).to include("- 版本：v0.0.15-2-gd4b7e71")
+      expect(body).to include("- 平台：Harmony")
+      expect(body).to include("- 应用标识：io.xuxiaowei.www")
+      expect(body).to include("> 第一行")
+      expect(body).to include("> 第二行")
+    end
+
+    it "writes 未填写 when the contact is blank" do
+      body =
+        described_class.body(
+          content: "内容",
+          contact: "",
+          user: nil,
+          app_version: "",
+          app_platform: "",
+          app_id: "",
+          app_locale: "",
+          host: "https://www.xuxiaowei.com.cn",
+        )
+
+      expect(body).to include("- 用户：匿名")
+      expect(body).to include("- 联系方式：未填写")
+    end
+  end
+end
