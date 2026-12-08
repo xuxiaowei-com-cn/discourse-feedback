@@ -7,6 +7,8 @@ module ::DiscourseFeedback
   module IssueBuilder
     module_function
 
+    DEFAULT_TIME_ZONE = "Asia/Shanghai".freeze
+
     # CNB 仓库里预定义的平台标签；名称必须与标签本身完全一致。
     PLATFORM_LABELS = %w[iOS Android Harmony].freeze
 
@@ -18,6 +20,23 @@ module ::DiscourseFeedback
     POLITICAL_LABEL = "涉及政治"
     OTHER_LABEL = "其他"
 
+    # 反馈时间使用的时区：插件设置里的 IANA 名称，默认中国时区。
+    def time_zone
+      name = SiteSetting.feedback_timezone.to_s.strip
+      zone =
+        begin
+          ActiveSupport::TimeZone[name]
+        rescue StandardError
+          nil
+        end
+      zone || ActiveSupport::TimeZone[DEFAULT_TIME_ZONE] || Time.zone ||
+        ActiveSupport::TimeZone["UTC"]
+    end
+
+    def now
+      Time.now.in_time_zone(time_zone)
+    end
+
     def platform_label(platform)
       value = platform.to_s.strip
       PLATFORM_LABELS.include?(value) ? value : nil
@@ -26,7 +45,7 @@ module ::DiscourseFeedback
     def title(content)
       first_line = content.to_s.lines.map(&:strip).reject(&:empty?).first.to_s
       summary = first_line.gsub(/\s+/, " ").truncate(40, omission: "…")
-      summary = Time.zone.now.strftime("%Y-%m-%d %H:%M") if summary.blank?
+      summary = now.strftime("%Y-%m-%d %H:%M") if summary.blank?
       "【App 反馈】#{summary}".truncate(250, omission: "…")
     end
 
@@ -38,7 +57,7 @@ module ::DiscourseFeedback
       <<~MARKDOWN
         ### 应用内反馈
 
-        - 时间：#{Time.zone.now.strftime("%Y-%m-%d %H:%M:%S %Z")}
+        - 时间：#{now.strftime("%Y-%m-%d %H:%M:%S %z")}
         - 论坛：#{host}
         - 用户：#{user.present? ? "@#{user.username}" : "匿名"}
         - 联系方式：#{contact.presence || "未填写"}

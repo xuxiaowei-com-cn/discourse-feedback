@@ -32,6 +32,7 @@ cd /var/discourse
 | `feedback_platform` | `cnb` | 目前只有 cnb.cool |
 | `feedback_cnb_repo` | 空 | 例如 `xuxiaowei.io/discourse-app-release` |
 | `feedback_cnb_token` | 空 | `repo-issue:rw`，只存服务端 |
+| `feedback_receipt_secret` | 空 | receipt 的 HMAC 密钥；留空时回退使用 CNB token |
 | `feedback_cnb_api_url` | `https://api.cnb.cool` | OpenAPI 根地址 |
 | `feedback_cnb_web_url` | `https://cnb.cool` | 拼议题地址 |
 | `feedback_cnb_issue_private` | 开 | 创建 `invisible: true` 的私密议题 |
@@ -39,6 +40,7 @@ cd /var/discourse
 | `feedback_notify_users` | 空 | 自定义用户名，逗号或换行分隔 |
 | `feedback_notify_groups` | 空 | 直接选择 Discourse 用户组（group_list，存组 ID） |
 | `feedback_notify_admins` | 开 | 同时通知全部管理员 |
+| `feedback_timezone` | `Asia/Shanghai` | 反馈时间使用的 IANA 时区（默认中国时区） |
 | `feedback_min_length` | 5 | 正文最少字符数 |
 | `feedback_max_length` | 2000 | 正文最多字符数 |
 | `feedback_ip_rate_limit` | 10 | 每 IP 每小时 |
@@ -85,8 +87,9 @@ feedback_content=...&feedback_contact=...&captcha_token=...&feedback_child_safet
 {"success": true, "issue_number": "3", "receipt": "…"}
 ```
 
-`receipt` 是服务端用 `Rails.application.secret_key_base` 对议题编号做的 HMAC 截断值；
-App 保存它，之后查询状态时必须带上，避免按连续编号枚举别人的反馈。
+`receipt` 是服务端用插件配置的 `feedback_receipt_secret`（留空时回退 CNB token）对议题编号做的
+HMAC 截断值；App 保存它，之后查询状态时必须带上，避免按连续编号枚举别人的反馈。修改该密钥后，
+旧 receipt 会失效，App 需要重新提交反馈才能获得新凭据。
 
 ### `GET /feedback/issues/{编号}?receipt=…`
 
@@ -179,7 +182,7 @@ Content-Type: application/json
 https://cnb.cool/xuxiaowei.io/discourse-app-release/-/issues/3
 ```
 
-正文包含时间、论坛、用户（登录时）、联系方式（选填）、版本、平台、应用标识、安装渠道、语言与「缺陷问题：是/否」「功能建议：是/否」「涉及儿童：是/否」「涉及色情：是/否」「涉及政治：是/否」「其他：是/否」，以及用户原文。按 `app_platform` 自动附加同名平台标签 `iOS` / `Android` / `Harmony`（仓库需预先创建这三个标签）；勾选「缺陷问题」/「功能建议」/「涉及儿童」/「涉及色情」/「涉及政治」/「其他」时再分别附加同名标签（仓库需预先创建，建议颜色见上表）。CNB token 只在服务端读取，绝不返回给客户端。
+正文的「时间」按 `feedback_timezone` 格式化（默认 `Asia/Shanghai`，带 `+0800` 偏移）；正文还包含论坛、用户（登录时）、联系方式（选填）、版本、平台、应用标识、安装渠道、语言与「缺陷问题：是/否」「功能建议：是/否」「涉及儿童：是/否」「涉及色情：是/否」「涉及政治：是/否」「其他：是/否」，以及用户原文。按 `app_platform` 自动附加同名平台标签 `iOS` / `Android` / `Harmony`（仓库需预先创建这三个标签）；勾选「缺陷问题」/「功能建议」/「涉及儿童」/「涉及色情」/「涉及政治」/「其他」时再分别附加同名标签（仓库需预先创建，建议颜色见上表）。CNB token 只在服务端读取，绝不返回给客户端。
 
 ## 私信通知
 

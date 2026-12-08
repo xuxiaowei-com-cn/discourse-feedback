@@ -18,6 +18,10 @@ plugins:
     default: ""
     secret: true
 
+  feedback_receipt_secret:
+    default: ""
+    secret: true
+
   feedback_cnb_api_url:
     default: "https://api.cnb.cool"
 
@@ -43,6 +47,9 @@ plugins:
 
   feedback_notify_admins:
     default: true
+
+  feedback_timezone:
+    default: "Asia/Shanghai"
 
   feedback_min_length:
     default: 5

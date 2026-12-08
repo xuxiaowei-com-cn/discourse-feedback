@@ -185,8 +185,16 @@ module ::DiscourseFeedback
 
     private
 
+    def receipt_secret
+      # 优先使用插件自己的 receipt 密钥；未配置时回退到 CNB token（它同样是
+      # 插件配置里的服务端秘密），不再使用 Discourse 的 secret_key_base。
+      SiteSetting.feedback_receipt_secret.presence || SiteSetting.feedback_cnb_token
+    end
+
     def receipt_for(number)
-      secret = Rails.application.secret_key_base.to_s
+      secret = receipt_secret.to_s
+      return "" if secret.blank?
+
       OpenSSL::HMAC.hexdigest("SHA256", secret, "discourse-feedback:#{number}")[0, 32]
     end
 

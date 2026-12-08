@@ -5,6 +5,8 @@ require "rails_helper"
 RSpec.describe DiscourseFeedback::IssueBuilder do
   fab!(:user)
 
+  before { SiteSetting.feedback_timezone = "Asia/Shanghai" }
+
   describe ".title" do
     it "uses the first non-empty line as the summary" do
       expect(described_class.title("儿童安全：请检查论坛 A\n详情在第二行")).to eq(
@@ -50,6 +52,7 @@ RSpec.describe DiscourseFeedback::IssueBuilder do
       expect(body).to include("- 缺陷问题：是")
       expect(body).to include("- 功能建议：是")
       expect(body).to include("- 其他：是")
+      expect(body).to match(/\+0800/)
       expect(body).to include("> 第一行")
       expect(body).to include("> 第二行")
     end

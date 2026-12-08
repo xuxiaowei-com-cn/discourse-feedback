@@ -14,6 +14,7 @@ RSpec.describe DiscourseFeedback::FeedbackController do
     SiteSetting.feedback_platform = "cnb"
     SiteSetting.feedback_cnb_repo = "xuxiaowei.io/discourse-app-release"
     SiteSetting.feedback_cnb_token = "token"
+    SiteSetting.feedback_receipt_secret = "receipt-secret"
     SiteSetting.feedback_notify_enabled = false
     SiteSetting.feedback_ip_rate_limit = 100
     SiteSetting.feedback_user_rate_limit = 100
@@ -175,7 +176,7 @@ RSpec.describe DiscourseFeedback::FeedbackController do
     let(:receipt) do
       OpenSSL::HMAC.hexdigest(
         "SHA256",
-        Rails.application.secret_key_base.to_s,
+        SiteSetting.feedback_receipt_secret,
         "discourse-feedback:3",
       )[0, 32]
     end
