@@ -37,7 +37,7 @@ RSpec.describe DiscourseFeedback::Notifier do
     expect(PostCreator).to have_received(:create!).twice
     expect(PostCreator).to have_received(:create!).with(
       Discourse.system_user,
-      hash_including(
+      include(
         archetype: Archetype.private_message,
         target_usernames: [user.username],
         raw: include("议题名称：测试议题", "议题地址：https://cnb.cool/example/issues/3"),
@@ -45,7 +45,7 @@ RSpec.describe DiscourseFeedback::Notifier do
     )
     expect(PostCreator).to have_received(:create!).with(
       Discourse.system_user,
-      hash_including(
+      include(
         archetype: Archetype.private_message,
         target_usernames: [admin.username],
       ),

@@ -113,7 +113,7 @@ RSpec.describe DiscourseFeedback::FeedbackController do
         expect(remote_ip).to be_present
       end
       expect(DiscourseFeedback::CnbClient).to have_received(:create_issue).with(
-        hash_including(
+        include(
           title: "【App 反馈】儿童安全：请检查这个论坛",
           invisible: true,
           labels: ["Harmony"],
