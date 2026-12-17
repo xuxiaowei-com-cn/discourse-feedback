@@ -8,6 +8,7 @@ RSpec.describe DiscourseFeedback::Notifier do
   fab!(:group)
 
   before do
+    SiteSetting.default_locale = "zh_CN"
     SiteSetting.feedback_notify_enabled = true
     SiteSetting.feedback_notify_users = [user.username, admin.username]
     SiteSetting.feedback_notify_groups = group.id.to_s

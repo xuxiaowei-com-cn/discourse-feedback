@@ -108,10 +108,10 @@ RSpec.describe DiscourseFeedback::FeedbackController do
       expect(response.status).to eq(200)
       expect(response.parsed_body).to include("success" => true, "issue_number" => "3")
       expect(response.parsed_body["receipt"]).to be_present
-      expect(DiscourseFeedback::Captcha).to have_received(:verify!).with(
-        "captcha-token",
-        remote_ip: anything,
-      )
+      expect(DiscourseFeedback::Captcha).to have_received(:verify!) do |captcha_token, remote_ip:|
+        expect(captcha_token).to eq("captcha-token")
+        expect(remote_ip).to be_present
+      end
       expect(DiscourseFeedback::CnbClient).to have_received(:create_issue).with(
         hash_including(
           title: "【App 反馈】儿童安全：请检查这个论坛",

@@ -3,9 +3,10 @@
 require "openssl"
 
 module ::DiscourseFeedback
+  # 插件关闭时 public_config 仍需返回 enabled=false，create/issue_status 需返回
+  # feedback.disabled 503；requires_plugin 会把请求直接拦成 404，所以改由 action 自行判断。
+  # rubocop:disable Discourse/Plugins/CallRequiresPlugin
   class FeedbackController < ::ApplicationController
-    requires_plugin PLUGIN_NAME
-
     APP_VERSION_MAX_LENGTH = 80
     APP_PLATFORM_MAX_LENGTH = 20
     APP_ID_MAX_LENGTH = 120
@@ -226,3 +227,5 @@ module ::DiscourseFeedback
     end
   end
 end
+
+# rubocop:enable Discourse/Plugins/CallRequiresPlugin
