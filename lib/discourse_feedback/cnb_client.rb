@@ -34,7 +34,7 @@ module ::DiscourseFeedback
         raise NotConfigured if SiteSetting.feedback_platform.to_s != "cnb"
 
         uri = issue_api_uri(repo)
-        request = Net::HTTP::Post.new(uri)
+        request = FinalDestination::HTTP::Post.new(uri)
         request["Authorization"] = token
         request["Accept"] = "application/vnd.cnb.api+json"
         request["Content-Type"] = "application/json"
@@ -43,7 +43,7 @@ module ::DiscourseFeedback
         request.body = payload.to_json
 
         response =
-          Net::HTTP.start(
+          FinalDestination::HTTP.start(
             uri.hostname,
             uri.port,
             use_ssl: uri.scheme == "https",
@@ -103,14 +103,14 @@ module ::DiscourseFeedback
         base = SiteSetting.feedback_cnb_api_url.to_s.strip
         base = "https://api.cnb.cool" if base.blank?
         uri = URI.parse("#{base.sub(%r{/+\z}, "")}/#{repo}/-/issues/#{number}/labels")
-        request = Net::HTTP::Post.new(uri)
+        request = FinalDestination::HTTP::Post.new(uri)
         request["Authorization"] = token
         request["Accept"] = "application/vnd.cnb.api+json"
         request["Content-Type"] = "application/json"
         request.body = { labels: labels }.to_json
 
         response =
-          Net::HTTP.start(
+          FinalDestination::HTTP.start(
             uri.hostname,
             uri.port,
             use_ssl: uri.scheme == "https",
@@ -143,12 +143,12 @@ module ::DiscourseFeedback
         base = SiteSetting.feedback_cnb_api_url.to_s.strip
         base = "https://api.cnb.cool" if base.blank?
         uri = URI.parse("#{base.sub(%r{/+\z}, "")}/#{repo}/-/issues/#{number}")
-        request = Net::HTTP::Get.new(uri)
+        request = FinalDestination::HTTP::Get.new(uri)
         request["Authorization"] = token
         request["Accept"] = "application/vnd.cnb.api+json"
 
         response =
-          Net::HTTP.start(
+          FinalDestination::HTTP.start(
             uri.hostname,
             uri.port,
             use_ssl: uri.scheme == "https",

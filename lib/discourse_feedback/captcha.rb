@@ -123,7 +123,7 @@ module ::DiscourseFeedback
         params = { "secret" => secret.to_s, "response" => token.to_s }
         params["remoteip"] = remote_ip.to_s if remote_ip.present?
 
-        Net::HTTP.start(
+        FinalDestination::HTTP.start(
           uri.hostname,
           uri.port,
           use_ssl: uri.scheme == "https",
@@ -131,7 +131,7 @@ module ::DiscourseFeedback
           read_timeout: TIMEOUT_SECONDS,
           write_timeout: TIMEOUT_SECONDS,
         ) do |http|
-          request = Net::HTTP::Post.new(uri.request_uri)
+          request = FinalDestination::HTTP::Post.new(uri.request_uri)
           request.set_form_data(params)
           http.request(request)
         end
